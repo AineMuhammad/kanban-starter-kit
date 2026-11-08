@@ -1,0 +1,30 @@
+name: kanban-starter
+
+# Local development services. Ports are offset (5433, 1026, 8026) so they do not
+# clash with a Postgres or Mailpit you may already be running.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: kanban
+    ports:
+      - "5433:5432"
+    volumes:
+      - kanban-db:/var/lib/postgresql/data
+      - ./scripts/init-test-databases.sql:/docker-entrypoint-initdb.d/init-test-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+
+  mail:
+    image: axllent/mailpit:latest
+    ports:
+      - "1026:1025"
+      - "8026:8025"
+
+volumes:
+  kanban-db:
